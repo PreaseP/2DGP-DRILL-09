@@ -4,7 +4,7 @@
 # layer 1 : Middle
 # layer 2 : Foreground
 
-world = [[], []] # 게임 내 객체들을 담는 리스트
+world = [[], [], []] # 게임 내 객체들을 담는 리스트
 
 # 게임 내 객체를 추가하는 함수
 def add_object(o, depth = 0):
