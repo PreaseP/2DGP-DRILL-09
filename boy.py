@@ -1,5 +1,5 @@
 from pico2d import load_image, get_time
-from sdl2 import SDL_KEYDOWN, SDLK_SPACE, SDLK_RIGHT, SDL_KEYUP, SDLK_LEFT, SDLK_a
+from sdl2 import SDL_KEYDOWN, SDLK_SPACE, SDLK_RIGHT, SDL_KEYUP, SDLK_LEFT
 
 import game_world
 from ball import Ball
@@ -8,12 +8,6 @@ from state_machine import StateMachine
 
 def space_down(e): # e is space down ?
     return e[0] == 'INPUT' and e[1].type == SDL_KEYDOWN and e[1].key == SDLK_SPACE
-
-def a_down(e):
-    return e[0] == 'INPUT' and e[1].type == SDL_KEYDOWN and e[1].key == SDLK_a
-
-def a_up(e):
-    return e[0] == 'INPUT' and e[1].type == SDL_KEYUP and e[1].key == SDLK_a
 
 time_out = lambda e: e[0] == 'TIMEOUT'
 
@@ -33,10 +27,6 @@ def left_up(e):
     return e[0] == 'INPUT' and e[1].type == SDL_KEYUP and e[1].key == SDLK_LEFT
 
 
-
-
-
-
 class Idle:
 
     def __init__(self, boy):
@@ -45,25 +35,15 @@ class Idle:
     def enter(self, e):
         self.boy.wait_time = get_time()
         self.boy.dir = 0
-        if a_down(e):
-            self.boy.a_down = True
-            self.boy.ball_time = 0
-        if a_up(e):
-            self.boy.a_down = False
 
     def exit(self, e):
         if space_down(e):
             self.boy.fire_ball()
-        pass
 
     def do(self):
         self.boy.frame = (self.boy.frame + 1) % 8
         if get_time() - self.boy.wait_time > 3:
             self.boy.state_machine.handle_state_event(('TIMEOUT', None))
-        if self.boy.a_down is True:
-            self.boy.ball_time += 1
-            if self.boy.ball_time % 10 == 0:
-                self.boy.fire_ball()
 
     def draw(self):
         if self.boy.face_dir == 1: # right
@@ -86,7 +66,6 @@ class Sleep:
     def do(self):
         self.boy.frame = (self.boy.frame + 1) % 8
 
-
     def handle_event(self, event):
         pass
 
@@ -95,7 +74,6 @@ class Sleep:
             self.boy.image.clip_composite_draw(self.boy.frame * 100, 300, 100, 100, 3.141592/2, '', self.boy.x - 25, self.boy.y - 25, 100, 100)
         else:
             self.boy.image.clip_composite_draw(self.boy.frame * 100, 200, 100, 100, -3.141592/2, '', self.boy.x + 25, self.boy.y - 25, 100, 100)
-
 
 
 class Run:
@@ -111,7 +89,6 @@ class Run:
     def exit(self, e):
         if space_down(e):
             self.boy.fire_ball()
-        pass
 
     def do(self):
         self.boy.frame = (self.boy.frame + 1) % 8
@@ -124,18 +101,12 @@ class Run:
             self.boy.image.clip_draw(self.boy.frame * 100, 0, 100, 100, self.boy.x, self.boy.y)
 
 
-
-
-
-
-
 class Boy:
     def __init__(self):
-        self.x, self.y = 400, 40
+        self.x, self.y = 400, 50
         self.frame = 0
         self.face_dir = 1
         self.dir = 0
-        self.a_down = False
         self.image = load_image('animation_sheet.png')
 
         self.IDLE = Idle(self)
@@ -145,7 +116,7 @@ class Boy:
             self.IDLE,
             {
                 self.SLEEP : {space_down: self.IDLE},
-                self.IDLE : {a_down : self.IDLE, a_up : self.IDLE, space_down: self.IDLE, time_out: self.SLEEP, right_down: self.RUN, left_down: self.RUN, right_up: self.RUN, left_up: self.RUN},
+                self.IDLE : {space_down: self.IDLE, time_out: self.SLEEP, right_down: self.RUN, left_down: self.RUN, right_up: self.RUN, left_up: self.RUN},
                 self.RUN : {space_down: self.RUN, right_up: self.IDLE, left_up: self.IDLE, right_down: self.IDLE, left_down: self.IDLE}
             }
         )
